@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{baseUrl}}/api/genres/{{genreId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "title": "Updated genre"
+    }
+order: 4000

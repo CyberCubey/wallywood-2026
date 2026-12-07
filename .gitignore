@@ -3,4 +3,7 @@ node_modules
 
 /src/generated/prisma
 
+/wallywood.db
+/wallywood-postman.db
+/dist
 DATABASE_URL="file:./dev.db"

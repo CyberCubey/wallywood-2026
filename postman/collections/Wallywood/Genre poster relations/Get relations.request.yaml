@@ -1,0 +1,4 @@
+$kind: http-request
+url: "{{baseUrl}}/api/genre-poster-relations"
+method: GET
+order: 1000

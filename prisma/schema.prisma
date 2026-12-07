@@ -1,101 +1,87 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "mysql"
-  url = env("DATABASE_URL")
+  provider = "sqlite"
 }
 
 model User {
-  id Int @id @default(autoincrement())
+  // unique row id; prisma assigns the next number automatically
+  id        Int         @id @default(autoincrement())
   firstname String
-  lastname String
-  email String @unique
-  password String
-  role String
-  isActive Boolean @default(true)
+  lastname  String
+  // @unique stops two users from sharing the same email
+  email     String      @unique
+  isActive  Boolean     @default(true)
+  createdAt DateTime    @default(now())
+  // one single user can have many, multiple cart lines
+  cartLines CartLine[]
 
-  @@map("user")
-}
-
-
-
-
-model cartlines {
-  id Int @id @default(autoincrement())
-  userId Int
-  posterId Int
-  quantity Int
-  createdAt DateTime @default (now())
-}
-
-enum Role{
-  ADMIN
-  USER
-}
-model Users {
-  id Int @id @default(autoincrement())
-  firstname String
-  lastname String
-  email String @unique
-  password String
-  role Role
-  isActive Boolean @default(true)
-  createdAt DateTime @default (now())
-
+  // Use "users" as the table name in SQLite.
   @@map("users")
 }
 
-model userRatings {
-  id Int @id @default(autoincrement())
-  userId Int
-  posterId Int
-  numStars Int
-  createdAt DateTime
+
+model Genre {
+  id        Int              @id @default(autoincrement())
+  title     String
+  slug      String           @unique
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+  // genre can be linked to many posters.
+  posters   GenrePosterRel[]
+
+  @@map("genres")
 }
 
 model Poster {
-  id Int @id @default(autoincrement())
-  name String
-  slug String @unique
+  id          Int              @id @default(autoincrement())
+  name        String
+  slug        String
   description String?
-  image String?
-  width Int?
-  Height Int?
-  price Decimal @db.Decimal(10,2)
-  stock Int
-  createdAt DateTime @default (now())
-  updatedAt DateTime @updatedAt
+  image       String?
+  width       Int?
+  height      Int?
+  // decimal saves and remembers prices without using "floating-point values"
+  price       Decimal
+  stock       Int
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  genres      GenrePosterRel[]
+  cartLines   CartLine[]
 
-  genres genrePosterRel[]
   @@map("posters")
+
 }
 
-model genrePosterRel {
-  genreId Int
+model GenrePosterRel {
+  genreId  Int
   posterId Int
+  genre    Genre  @relation(fields: [genreId], references: [id], onDelete: Cascade)
+  poster   Poster @relation(fields: [posterId], references: [id], onDelete: Cascade)
 
-  genre Genre @relation(fields: [genreId], references: [id])
-  poster Poster @relation(fields: [posterId], references: [id])
 
   @@id([genreId, posterId])
-  @@map ("genreposterrel")
+  @@map("genrePosterRel")
 }
 
-model Genre {
-  id Int @id @default(autoincrement())
-  title String
-  slug String @unique
-  createdAt DateTime @default (now())
-  updatedAt DateTime @updatedAt
+model CartLine {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  posterId  Int
+  // number of this poster in the guy's cart
+  quantity  Int
+  createdAt DateTime @default(now())
+  // "Cascade" removes and completely deletes this cart row if its user or poster is deleted
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  poster    Poster   @relation(fields: [posterId], references: [id], onDelete: Cascade)
 
-  posters genrePosterRel[]
-  @@map("genres")
+  @@map("cartlines")
+
 }
+
+
+
+

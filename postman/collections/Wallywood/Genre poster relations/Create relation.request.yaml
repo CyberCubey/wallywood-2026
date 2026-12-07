@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/api/genre-poster-relations"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "genreId": {{genreId}},
+      "posterId": {{posterId}}
+    }
+order: 3000

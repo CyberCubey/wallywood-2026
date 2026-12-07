@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{baseUrl}}/api/genres"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "title": "Postman genre",
+      "slug": "postman-{{$timestamp}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      const genre = pm.response.json();
+      pm.collectionVariables.set('genreId', String(genre.id));
+    language: text/javascript
+order: 3000

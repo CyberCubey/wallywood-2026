@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{baseUrl}}/api/genre-poster-relations/{{genreId}}/{{posterId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "newGenreId": {{genreId}}
+    }
+order: 4000

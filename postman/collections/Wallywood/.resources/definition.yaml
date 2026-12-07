@@ -1,0 +1,8 @@
+$kind: collection
+description: Import this collection, start the API, then use the requests to test the CRUD endpoints.
+variables:
+  baseUrl: http://localhost:3000
+  userId: "1"
+  genreId: "5"
+  posterId: "1452"
+  cartLineId: "1"

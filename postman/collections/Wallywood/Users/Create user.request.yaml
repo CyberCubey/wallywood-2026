@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{baseUrl}}/api/users"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "firstname": "Test",
+      "lastname": "User",
+      "email": "{{$randomEmail}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      const user = pm.response.json();
+      pm.collectionVariables.set('userId', String(user.id));
+    language: text/javascript
+order: 3000

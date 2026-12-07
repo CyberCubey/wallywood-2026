@@ -1,15 +1,190 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="da">
 <head>
-    <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="">
-    <title>name</title>
-  
-    <link rel="icon" type="image/x-icon" href="/assets/img/favicon.png">
-    <link rel="stylesheet" href="/assets/css/site.css">
-    <script src="assets/js/site.js" defer></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wallywood 2026</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.png">
+
+
+
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    header, nav, .poster-grid { display: flex; gap: 20px; }
+    header { align-items: center; justify-content: space-between; }
+    nav { flex-wrap: wrap; }
+    a { color: inherit; }
+    .poster-grid { flex-wrap: wrap; }
+    .poster { width: 180px; }
+    .poster img { width: 100%; height: 250px; object-fit: contain; }
+    button, select { padding: 5px; }
+  </style>
+
 </head>
-<body></body>
-</html></html>
+<body>
+  <header>
+    <a href="#home"><strong>WALLYWOOD</strong></a>
+    <nav>
+      <a href="#home">Forside</a>
+      <a href="#posters">Plakater</a>
+      <a href="#cart">Kurv (<span id="cart-count">0/10</span>)</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="home">
+      <h1>Filmplakater</h1>
+      <h2>4 random plakater</h2>
+      <div id="featured" class="poster-grid"></div>
+    </section>
+
+    <section id="posters">
+      <h2>Plakater</h2>
+      <label for="genre">Genre:</label>
+      <select id="genre">
+        <option value="">Alle genrer</option>
+      </select>
+
+      <div id="poster-list" class="poster-grid"></div>
+    </section>
+
+
+    <section id="cart">
+      <h2>Kurv (max. 10 plakater)</h2>
+      <p id="cart-message" aria-live="polite"></p>
+      <ul id="cart-list"></ul>
+    </section>
+  </main>
+
+  <script>
+    //#region cart
+    // keeps the cart saved between visits in this browser by localhost.
+    const cart = JSON.parse(localStorage.getItem('wallywood-cart') || '[]');
+    const price = (amount) => Number(amount).toLocaleString('da-DK', {
+      style: 'currency',
+      currency: 'DKK'
+    });
+
+    function renderCart() {
+      const list = document.querySelector('#cart-list');
+      list.replaceChildren();
+      const count = cart.reduce((total, item) => total + item.quantity, 0);
+      document.querySelector('#cart-count').textContent = `${count}/10`;
+
+      cart.forEach((item, index) => {
+        const row = document.createElement('li');
+        row.textContent = `${item.name} - ${item.quantity} stk.`;
+        const remove = document.createElement('button');
+
+        remove.textContent = 'Fjern';
+        remove.onclick = () => {
+          cart.splice(index, 1);
+          localStorage.setItem('wallywood-cart', JSON.stringify(cart));
+          renderCart();
+        };
+
+        row.append(' ', remove);
+        list.append(row);
+      });
+    }
+
+    //#endregion
+
+    //#region posters
+    // Turn each poster from the API into a poster/card on the page
+    function showPosters(posters, target) {
+      target.replaceChildren();
+      posters.forEach((poster) => {
+        const card = document.createElement('article');
+        card.className = 'poster';
+
+        if (poster.image) {
+          const image = document.createElement('img');
+          image.src = poster.image;
+          image.alt = poster.name;
+          card.append(image);
+        }
+
+        const title = document.createElement('h3');
+        title.textContent = poster.name;
+        const cost = document.createElement('p');
+        cost.textContent = price(poster.price);
+        const add = document.createElement('button');
+        add.textContent = 'Læg i kurv';
+
+        add.onclick = () => {
+          // counting every single poster, toward the max. 10-item limit.
+          const count = cart.reduce((total, item) => total + item.quantity, 0);
+          if (count >= 10) {
+            document.querySelector('#cart-message').textContent = 'Kurven kan højst indeholde 10 plakater.';
+            return;
+          }
+
+
+          const existing = cart.find((item) => item.id === poster.id);
+          if (existing) existing.quantity += 1;
+          else cart.push({ id: poster.id, name: poster.name, quantity: 1 });
+          document.querySelector('#cart-message').textContent = '';
+          localStorage.setItem('wallywood-cart', JSON.stringify(cart));
+          renderCart();
+        };
+
+        card.append(title, cost, add);
+        target.append(card);
+      });
+
+    }
+
+
+
+    async function loadPosters() {
+      const genre = document.querySelector('#genre').value;
+      const query = new URLSearchParams({ limit: '12' });
+      if (genre) query.set('genreSlug', genre);
+
+      try {
+        const response = await fetch(`/api/posters?${query}`);
+        if (!response.ok) throw new Error('Could not load posters');
+        showPosters(await response.json(), document.querySelector('#poster-list'));
+      } catch {
+        document.querySelector('#poster-list').textContent = 'Plakater kunne ikke hentes.';
+      }
+    }
+    //#endregion
+
+    //#region setup
+    async function start() {
+      try {
+        // load the genre menu and featured posters at the same time
+        const [genresResponse, postersResponse] = await Promise.all([
+          fetch('/api/genres'),
+          fetch('/api/posters?random=1&limit=4')
+        ]);
+        if (!genresResponse.ok || !postersResponse.ok) throw new Error('Could not load data');
+
+        const genres = await genresResponse.json();
+        const select = document.querySelector('#genre');
+
+        genres.forEach((genre) => {
+          const option = document.createElement('option');
+          option.value = genre.slug;
+          option.textContent = genre.title;
+          select.append(option);
+
+        });
+
+
+        showPosters(await postersResponse.json(), document.querySelector('#featured'));
+        await loadPosters();
+      } catch {
+        document.querySelector('#featured').textContent = 'Plakater kunne ikke hentes.';
+      }
+    }
+
+    document.querySelector('#genre').addEventListener('change', loadPosters);
+    renderCart();
+    start();
+    //#endregion
+  </script>
+</body></html>
+

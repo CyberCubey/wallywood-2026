@@ -1,0 +1,22 @@
+$kind: http-request
+url: "{{baseUrl}}/api/posters"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "name": "Postman poster",
+      "slug": "postman-poster-{{$timestamp}}",
+      "price": 100,
+      "stock": 1,
+      "genreIds": []
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      const poster = pm.response.json();
+      pm.collectionVariables.set('posterId', String(poster.id));
+    language: text/javascript
+order: 3000

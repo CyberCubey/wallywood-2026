@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{baseUrl}}/api/cartlines"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "userId": {{userId}},
+      "posterId": {{posterId}},
+      "quantity": 1
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      const cartLine = pm.response.json();
+      pm.collectionVariables.set('cartLineId', String(cartLine.id));
+    language: text/javascript
+order: 3000

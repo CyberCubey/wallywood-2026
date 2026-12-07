@@ -1,0 +1,4 @@
+$kind: http-request
+url: "{{baseUrl}}/api/posters"
+method: GET
+order: 1000

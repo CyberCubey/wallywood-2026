@@ -1,0 +1,4 @@
+$kind: http-request
+url: "{{baseUrl}}/api/posters/star-wars-the-rise-of-skywalker-teaser"
+method: GET
+order: 2000

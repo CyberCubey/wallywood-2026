@@ -1,0 +1,4 @@
+$kind: http-request
+url: "{{baseUrl}}/api/genres/action"
+method: GET
+order: 2000

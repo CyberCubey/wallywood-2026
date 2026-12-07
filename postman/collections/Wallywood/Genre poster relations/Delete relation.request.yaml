@@ -1,0 +1,4 @@
+$kind: http-request
+url: "{{baseUrl}}/api/genre-poster-relations/{{genreId}}/{{posterId}}"
+method: DELETE
+order: 5000
